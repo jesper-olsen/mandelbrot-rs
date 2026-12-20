@@ -26,7 +26,7 @@ Single Thread/Multi-thread shows the number of seconds it takes to do a 5000x500
 | [Odin](https://github.com/jesper-olsen/mandelbrot-odin)        |             4.4 |              |      |                     |
 | [Py](https://github.com/jesper-olsen/mandelbrot-py)            |     (pure) 93.3 | (jax)    5.9 |      |                     |
 | [R](https://github.com/jesper-olsen/mandelbrot-R)              |           335.0 |              |      |                     |
-| **[Rust](https://github.com/jesper-olsen/mandelbrot-rs)**      |             4.7 |          1.3 |  1.4 |               0.8   |
+| **[Rust](https://github.com/jesper-olsen/mandelbrot-rs)**      |             4.1 |          0.8 |  0.9 |               0.4   |
 | [Swift](https://github.com/jesper-olsen/mandelbrot-swift)      |             4.5 |          1.2 |  1.3 |               0.7   |
 | [Tcl](https://github.com/jesper-olsen/mandelbrot-tcl)          |           306.9 |              |      |                     |
 | [Typescript](https://github.com/jesper-olsen/mandelbrot-ts)    |             4.1 |          0.8 |      |                     |
@@ -73,30 +73,30 @@ The image is calculated row by row - in multi-threaded mode
 **Generating a 5000x5000 data file:**
 
 ```sh
-time cargo run --release --bin mandelbrot -- --gnuplot --dim 5000,5000 --threads 1 > image.txt
-4.17s user 0.07s system 91% cpu 4.614 total
+time  target/release/mandelbrot --gnuplot --dim 5000,5000 --threads 1 > image.dat
+4.10s user 0.04s system 99% cpu 4.149 total
 ```
 
 **Generating a 5000x5000 data file multiple worker threads:**
 
 ```sh
- time cargo run --release --bin mandelbrot -- --gnuplot --dim 5000,5000 --threads 0 > image.txt
-5.78s user 0.11s system 455% cpu 1.292 total
+time  target/release/mandelbrot --gnuplot --dim 5000,5000 --threads 0 > image.dat
+5.77s user 0.03s system 698% cpu 0.831 total
+```
+
+**Generating a 5000x5000 data file with SIMD:**
+
+```sh
+time  target/release/mandelbrot_simd --gnuplot --dim 5000,5000 --threads 1 --precision f32 > image.dat
+0.91s user 0.02s system 99% cpu 0.942 total
 ```
 
 **Generating a 5000x5000 data file with SIMD and multiple worker threads:**
 
 ```sh
-time cargo run --release --bin mandelbrot_simd -- --gnuplot --dim 5000,5000 --threads 1 --precision f32 > image.txt
-0.95s user 0.07s system 72% cpu 1.395 total
-```
-
-**Generating a 5000x5000 data file with SIMD and multiple worker threads:**
-
-```sh
-time cargo run --release --bin mandelbrot_simd -- --gnuplot --dim 5000,5000 --threads 0 --precision f32 > image.txt
-1.33s user 0.07s system 167% cpu 0.837 total
+time  target/release/mandelbrot_simd --gnuplot --dim 5000,5000 --threads 0 --precision f32 > image.dat
+1.28s user 0.03s system 355% cpu 0.368 total
 ```
 
 
-Hence - 3.6 x speedup
+Hence - 11x speedup
