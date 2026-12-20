@@ -124,9 +124,9 @@ fn main() {
                 eprintln!("Warning: Could not set thread count: {e}");
             })
             .ok();
-        println!("Rayon initialized with {} threads", args.threads);
+        eprintln!("Rayon initialized with {} thread(s)", args.threads);
     } else {
-        println!("Rayon using default thread count (logical cores)");
+        eprintln!("Rayon using default thread count (logical cores)");
     }
 
     let (width, height) = parse_pair::<usize>(&args.d, "dimensions");
