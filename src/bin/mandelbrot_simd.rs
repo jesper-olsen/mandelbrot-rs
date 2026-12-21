@@ -167,23 +167,50 @@ fn write_image(
 }
 
 /// Writes the pixel buffer as a gnuplot-compatible matrix to stdout.
+//fn write_gnuplot_data(pixels: &[u8], bounds: (usize, usize)) -> io::Result<()> {
+//    let (width, _) = bounds;
+//    let stdout = io::stdout();
+//    let mut handle = BufWriter::with_capacity(65536, stdout.lock());
+//
+//    for row in pixels.chunks(width).rev() {
+//        // Handle first element separately to manage commas
+//        if let Some((first, rest)) = row.split_first() {
+//            write!(handle, "{first}")?;
+//            for p in rest {
+//                write!(handle, ", {p}")?;
+//            }
+//        }
+//        writeln!(handle)?;
+//    }
+//
+//    Ok(())
+//}
+
+/// Writes the pixel buffer as a gnuplot-compatible matrix to stdout.
 fn write_gnuplot_data(pixels: &[u8], bounds: (usize, usize)) -> io::Result<()> {
     let (width, _) = bounds;
-    let stdout = io::stdout();
-    let mut handle = BufWriter::with_capacity(65536, stdout.lock());
+    let mut handle = io::stdout().lock();
+    let mut line = Vec::with_capacity(width * 5 + 1);
 
     for row in pixels.chunks(width).rev() {
-        // Handle first element separately to manage commas
-        if let Some((first, rest)) = row.split_first() {
-            write!(handle, "{first}")?;
-            for p in rest {
-                write!(handle, ", {p}")?;
+        line.clear();
+        for (x, &p) in row.iter().enumerate() {
+            if x > 0 {
+                line.extend_from_slice(b", ");
             }
+            if p >= 100 {
+                line.push(b'0' + p / 100);
+            }
+            if p >= 10 {
+                line.push(b'0' + p / 10 % 10);
+            }
+            line.push(b'0' + p % 10);
         }
-        writeln!(handle)?;
+        line.push(b'\n');
+        handle.write_all(&line)?;
     }
 
-    Ok(())
+    handle.flush()
 }
 
 /// Helper function to parse a pair and exit on error.
